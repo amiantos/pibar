@@ -26,8 +26,9 @@ enum DetectionError: Error, LocalizedError {
 }
 
 /// Delegate that accepts self-signed certificates only for local-network Pi-holes
-/// (localhost, *.local, or RFC1918 addresses). All other hosts fall through to
-/// default trust evaluation so remote targets still get real cert validation.
+/// (localhost, *.local, RFC1918 addresses, or the 100.64.0.0/10 range used by
+/// Tailscale). All other hosts fall through to default trust evaluation so remote
+/// targets still get real cert validation.
 class InsecureSessionDelegate: NSObject, URLSessionDelegate {
     func urlSession(
         _ session: URLSession,
@@ -54,6 +55,7 @@ class InsecureSessionDelegate: NSObject, URLSessionDelegate {
         if parts[0] == 10 { return true }
         if parts[0] == 192 && parts[1] == 168 { return true }
         if parts[0] == 172 && (16...31).contains(parts[1]) { return true }
+        if parts[0] == 100 && (64...127).contains(parts[1]) { return true }
         return false
     }
 }
