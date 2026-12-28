@@ -160,8 +160,19 @@ class PiBarManager {
         piholes.removeAll()
         resetNetwork()
 
+        // Pi-holes are keyed (and labelled in the menu) by hostname. When several
+        // share a hostname, the port is appended so they don't overwrite each other.
+        let hostnameCounts = Dictionary(
+            connections.map { ($0.hostname.lowercased(), 1) },
+            uniquingKeysWith: +
+        )
+
         for connection in connections {
             Log.debug("Manager: Adding Connection: \(connection.hostname)")
+            let sharesHostname = (hostnameCounts[connection.hostname.lowercased()] ?? 0) > 1
+            let identifier = sharesHostname
+                ? "\(connection.hostname):\(connection.port)"
+                : connection.hostname
             let api: any PiholeAPIProtocol
             switch connection.version {
             case .v6:
@@ -169,9 +180,9 @@ class PiBarManager {
             case .v5:
                 api = PiholeAPI(connection: connection)
             }
-            piholes[api.identifier] = Pihole(
+            piholes[identifier] = Pihole(
                 api: api,
-                identifier: api.identifier,
+                identifier: identifier,
                 online: false,
                 summary: nil,
                 canBeManaged: false,

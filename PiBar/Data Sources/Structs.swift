@@ -132,7 +132,6 @@ struct PiholeConnectionV3: Codable {
 // MARK: - Pi-hole API Protocol
 
 protocol PiholeAPIProtocol: AnyObject {
-    var identifier: String { get }
     var connection: PiholeConnection { get }
     var adminURL: URL? { get }
     func fetchSummary() async throws -> PiholeAPISummary

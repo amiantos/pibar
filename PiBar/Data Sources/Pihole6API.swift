@@ -14,10 +14,6 @@ import Foundation
 class Pihole6API: PiholeAPIProtocol {
     let connection: PiholeConnection
 
-    var identifier: String {
-        return connection.hostname
-    }
-
     var adminURL: URL? {
         URL(string: connection.adminPanelURL)
     }
